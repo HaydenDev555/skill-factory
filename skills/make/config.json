@@ -1,0 +1,9 @@
+{
+  "name": "make",
+  "category": "productivity",
+  "version": "1.0.0",
+  "tools": [
+    "pandas"
+  ],
+  "created": "2026-02-06T10:32:43.164759"
+}

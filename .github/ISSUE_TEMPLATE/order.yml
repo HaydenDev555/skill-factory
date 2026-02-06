@@ -1,0 +1,52 @@
+name: Order a Custom Skill
+description: Request a custom OpenClaw skill
+title: "[Order] Skill Request: "
+labels: ["order", "pending"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Custom Skill Order
+        Describe what you need, and we'll generate a custom OpenClaw skill for you.
+        
+        **Pricing:**
+        - Simple ($29): Basic automation, single API
+        - Moderate ($69): Multi-step workflow, data processing  
+        - Complex ($99): Full integration, custom logic
+        
+  - type: textarea
+    id: requirement
+    attributes:
+      label: Skill Requirements
+      description: Describe what you want the skill to do
+      placeholder: "Example: A telegram bot that fetches daily weather and sends it to a group"
+    validations:
+      required: true
+      
+  - type: dropdown
+    id: complexity
+    attributes:
+      label: Expected Complexity
+      options:
+        - Simple ($29)
+        - Moderate ($69)
+        - Complex ($99)
+    validations:
+      required: true
+      
+  - type: input
+    id: contact
+    attributes:
+      label: Contact Email
+      description: For delivery notification
+      placeholder: your@email.com
+    validations:
+      required: true
+      
+  - type: checkboxes
+    id: payment
+    attributes:
+      label: Payment
+      options:
+        - label: I understand I'll receive payment instructions after skill is generated
+          required: true

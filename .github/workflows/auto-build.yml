@@ -1,0 +1,64 @@
+name: Auto-Build Skill on Order
+
+on:
+  issues:
+    types: [opened, labeled]
+
+jobs:
+  build-skill:
+    runs-on: ubuntu-latest
+    if: contains(github.event.issue.labels.*.name, 'order')
+    
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+      
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    
+    - name: Parse Order
+      id: parse
+      run: |
+        echo "issue_number=${{ github.event.issue.number }}" >> $GITHUB_OUTPUT
+        echo "issue_title=${{ github.event.issue.title }}" >> $GITHUB_OUTPUT
+        echo "issue_body<<EOF" >> $GITHUB_OUTPUT
+        echo "${{ github.event.issue.body }}" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+    
+    - name: Generate Skill
+      run: |
+        pip install -r requirements.txt || true
+        python3 generator/auto-skill-generator.py --single "${{ steps.parse.outputs.issue_body }}"
+      continue-on-error: true
+    
+    - name: Commit Generated Skill
+      run: |
+        git config user.name "Skill Factory Bot"
+        git config user.email "bot@tengstudio.ai"
+        git add skills/
+        git commit -m "Auto-generate skill for order #${{ steps.parse.outputs.issue_number }}" || echo "No changes"
+        git push || echo "Nothing to push"
+    
+    - name: Update Issue
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '🎉 Skill generation started! Check back in ~5 minutes for the generated code link.'
+          })
+    
+    - name: Label Completed
+      uses: actions/github-script@v7
+      with:
+        script: |
+          github.rest.issues.addLabels({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            labels: ['generating']
+          })
